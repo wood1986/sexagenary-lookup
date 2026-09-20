@@ -1185,6 +1185,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@cloudflare/workers-types@npm:^5.20260911.1":
+  version: 5.20260911.1
+  resolution: "@cloudflare/workers-types@npm:5.20260911.1::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2F%40cloudflare%2Fworkers-types%2F-%2Fworkers-types-5.20260911.1.tgz"
+  checksum: 10c0/53c143612760ce050c0239572d977dae8ca45d6e9cf239a24270d4f8c4d05a8f11574ed9f75bda4bdfb29f5788b027bba38a839f23cce04844f165ddc59a499d
+  languageName: node
+  linkType: hard
+
 "@commitlint/cli@npm:^20.5.0":
   version: 20.5.0
   resolution: "@commitlint/cli@npm:20.5.0"
@@ -7112,6 +7119,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "sexagenary-lookup@workspace:."
   dependencies:
+    "@cloudflare/workers-types": "npm:^5.20260911.1"
     "@commitlint/cli": "npm:^20.5.0"
     "@commitlint/config-conventional": "npm:^20.5.0"
     "@dnd-kit/helpers": "npm:^0.3.2"

@@ -1,51 +1,33 @@
-import { createEvent, type EventAttributes } from "ics";
 import { sexagenaryNums } from "../../../common/sexagenary";
 import { Temporal } from "temporal-polyfill";
 
-export function buildIcsLink(
+/**
+ * Builds a webcal:// URL to a Cloudflare Function that generates the .ics
+ * file server-side, e.g.
+ * webcal://domain/2026.03.15.07.00.好日好時-戊子月-乙亥日-丙子時.ics
+ * (a single dot-separated path segment: UTC start date/time, then the event
+ * title, which the Function also reuses verbatim as the downloaded
+ * filename). The minute is always "00" here since this app only ever deals
+ * in hour precision, though the Function itself accepts any minute value.
+ * webcal:// hands the request straight to the device's default calendar app.
+ * `host` (e.g. `window.location.host`) is passed in by the caller since this
+ * module is also imported by the Cloudflare Function, where `window` isn't
+ * available.
+ */
+export function buildIcsUrl(
+  host: string,
   plainDateTime: string,
   sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
   timeCorrectionMode = 0,
-): { href: string; filename: string } | undefined {
+): string {
   const start = determineStart(plainDateTime, timeCorrectionMode);
-  const title = buildTitle(sexagenaryLabels);
-  const filename = `${start.toPlainDateTime().toString({ smallestUnit: "minute" }).replaceAll(":", "_")}.ics`;
-  const productId = "sexagenary-lookup";
+  const utc = start.toInstant().toZonedDateTimeISO("UTC");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const filenameTitle = buildTitle(sexagenaryLabels)
+    .replace(/\s*-\s*/g, "-")
+    .replace(/\s+/g, "-");
 
-  const event: EventAttributes = {
-    title,
-    start: [start.year, start.month, start.day, start.hour, start.minute],
-    alarms: [
-      {
-        action: "display",
-        description: "記得要",
-        trigger: { minutes: 10, before: true },
-      },
-      {
-        action: "display",
-        description: "記得要",
-        trigger: { minutes: 1, before: true },
-      },
-    ],
-    duration: { minutes: 15 },
-    productId: productId,
-    uid: `${productId}|${start.toPlainDateTime().toString({ smallestUnit: "minute" })}`,
-  };
-
-  const { error, value } = createEvent(event);
-
-  if (error) {
-    throw error;
-  }
-
-  if (value === null) {
-    throw new Error(
-      `createEvent returned undefined value for event: ${JSON.stringify(event)}`,
-    );
-  }
-
-  const href = "data:text/calendar;charset=utf-8," + encodeURIComponent(value);
-  return { href, filename };
+  return `webcal://${host}/${utc.year}.${pad(utc.month)}.${pad(utc.day)}.${pad(utc.hour)}.00.${filenameTitle}.ics`;
 }
 
 function determineStart(
@@ -96,49 +78,7 @@ function buildTitle(sexagenaryLabels: {
   return `好日${hourLabel ? "好時" : ""} - ${monthLabel}月 ${dayLabel}日 ${hourLabel ? hourLabel + "時" : ""}`.trim();
 }
 
-function toUtcFormat(zdt: Temporal.ZonedDateTime): string {
-  const utc = zdt.toInstant().toZonedDateTimeISO("UTC");
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${utc.year}${pad(utc.month)}${pad(utc.day)}T${pad(utc.hour)}${pad(utc.minute)}00Z`;
-}
-
-export function buildGoogleCalendarUrl(
-  plainDateTime: string,
-  sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
-  timeCorrectionMode = 0,
-): string {
-  const start = determineStart(plainDateTime, timeCorrectionMode);
-  const end = start.add({ minutes: 15 });
-  const title = buildTitle(sexagenaryLabels);
-  const dates = `${toUtcFormat(start)}/${toUtcFormat(end)}`;
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: title,
-    dates,
-  });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-
-export function buildOutlookCalendarUrl(
-  plainDateTime: string,
-  sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
-  timeCorrectionMode = 0,
-): string {
-  const start = determineStart(plainDateTime, timeCorrectionMode);
-  const end = start.add({ minutes: 15 });
-  const title = buildTitle(sexagenaryLabels);
-  const fmt = (zdt: Temporal.ZonedDateTime) => zdt.toInstant().toString();
-  const params = new URLSearchParams({
-    path: "/calendar/action/compose",
-    rru: "addevent",
-    subject: title,
-    startdt: fmt(start),
-    enddt: fmt(end),
-  });
-  return `https://outlook.live.com/calendar/0/action/compose?${params.toString()}`;
-}
-
-export function standardOffsetInSeconds(year: number): number {
+function standardOffsetInSeconds(year: number): number {
   const timeZone = Temporal.Now.timeZoneId();
 
   // Get timezone offset in January (winter) and July (summer)

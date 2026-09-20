@@ -1,4 +1,4 @@
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import { Temporal } from "temporal-polyfill";
 import { useTheme } from "@mui/material";
 import Box from "@mui/material/Box";
@@ -11,14 +11,9 @@ import {
   earthlyBranchTimes,
   sexagenaryNums,
 } from "../../../common/sexagenary";
-import {
-  buildIcsLink,
-  buildGoogleCalendarUrl,
-  buildOutlookCalendarUrl,
-} from "../utils/calendar";
+import { buildIcsUrl } from "../utils/calendar";
 import { type DbCalendarRecord } from "../DbType";
 import { flexColCenterSx, flexRowCenterSx } from "../commonSx";
-import { DEFAULT_CALENDAR_SERVICE_KEY } from "./Settings";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
 
 const heavenlyStemFeatures = new Map([
@@ -166,37 +161,26 @@ export function Day({
   const interval = earthlyBranchTime
     ? `${earthlyBranchTime[0]}～${earthlyBranchTime[2]}`.replace(/:00/g, "")
     : undefined;
-  const handleClick = useCallback(() => {
-    const calendarApp =
-      localStorage.getItem(DEFAULT_CALENDAR_SERVICE_KEY) || "apple";
+  const icsUrl = useMemo(() => {
     const labels = { year, month, day, hour };
-    if (calendarApp === "google") {
-      window.open(
-        buildGoogleCalendarUrl(plainDateTime, labels, timeCorrectionMode),
-        "_blank",
-      );
-    } else if (calendarApp === "outlook") {
-      window.open(
-        buildOutlookCalendarUrl(plainDateTime, labels, timeCorrectionMode),
-        "_blank",
-      );
-    } else {
-      const icsLink = buildIcsLink(plainDateTime, labels, timeCorrectionMode);
-      if (!icsLink) return;
-      const a = document.createElement("a");
-      a.href = icsLink.href;
-      a.download = icsLink.filename;
-      a.click();
-    }
+    return buildIcsUrl(
+      window.location.host,
+      plainDateTime,
+      labels,
+      timeCorrectionMode,
+    );
   }, [plainDateTime, year, month, day, hour, timeCorrectionMode]);
   return (
     <Box
-      onPointerUp={handleClick}
+      component="a"
+      href={icsUrl}
       sx={{
         ...flexRowCenterSx,
         gap: 1.8,
         cursor: "pointer",
         userSelect: "none",
+        color: "inherit",
+        textDecoration: "none",
         "&:hover": { opacity: 0.7 },
       }}
     >

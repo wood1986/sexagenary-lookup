@@ -10,20 +10,10 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
 import { useColorScheme } from "@mui/material/styles";
-import { use, useState } from "react";
+import { use } from "react";
 import { flexColCenterSx } from "../commonSx";
 import { useLocation, useNavigate } from "react-router";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
-
-type CalendarApp = "outlook" | "google" | "apple";
-
-export const DEFAULT_CALENDAR_SERVICE_KEY = "defaultCalendarService";
-
-const calendarApps: { value: CalendarApp; icon: string }[] = [
-  { value: "outlook", icon: "/microsoft.webp" },
-  { value: "google", icon: "/google.webp" },
-  { value: "apple", icon: "/apple.webp" },
-];
 
 const themeOptions = [
   { value: "light", label: "淺色", icon: <LightModeIcon /> },
@@ -94,11 +84,6 @@ export function Settings() {
   const location = useLocation();
 
   const { mode, setMode } = useColorScheme();
-  const [calendarApp, setCalendarApp] = useState<CalendarApp>(
-    () =>
-      (localStorage.getItem(DEFAULT_CALENDAR_SERVICE_KEY) as CalendarApp) ||
-      "apple",
-  );
   const {
     mode: timeCorrectionMode,
     isCheckingRequired,
@@ -142,23 +127,6 @@ export function Settings() {
               >
                 <Typography variant="h6">{option.label}</Typography>
                 <Typography variant="caption">{option.description}</Typography>
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </SettingBox>
-        <SettingBox title="用開咩日程App">
-          <ToggleButtonGroup value={calendarApp} exclusive>
-            {calendarApps.map((c) => (
-              <ToggleButton
-                key={c.value}
-                value={c.value}
-                sx={{ px: 2 }}
-                onClick={(_, value) => {
-                  setCalendarApp(value);
-                  localStorage.setItem(DEFAULT_CALENDAR_SERVICE_KEY, value);
-                }}
-              >
-                <img src={c.icon} alt={c.value} width={24} height={24} />
               </ToggleButton>
             ))}
           </ToggleButtonGroup>

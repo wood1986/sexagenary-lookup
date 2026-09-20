@@ -31,6 +31,7 @@ dist-ssr
 *.sw?
 
 dev-dist
+.wrangler
 app/public/pwa-*
 app/public/favicon*
 app/public/apple-touch-icon*
