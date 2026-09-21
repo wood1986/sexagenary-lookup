@@ -8,11 +8,17 @@ Chinese Sexagenary Lookup Tool (天干地支) — a React 19 PWA that lets users
 
 ## Commands
 
-- **Dev server:** `yarn dev` (Vite, serves from `app/` directory)
+- **Install:** `yarn` — a `postinstall` hook also regenerates `app/public/calendar.json` (via `data/buildDatabase.sh`) and the PWA icon assets (via `pwa-assets-generator`), so both are always fresh after checkout/install.
+- **Dev server:** `yarn dev` — runs `wrangler pages dev -- vite`, which starts the Vite dev server and wraps it with a local Cloudflare Pages runtime (serving `functions/`) so the add-to-calendar `.ics` route can be exercised locally. The app is served through Wrangler's proxy at `http://localhost:8788` (Vite itself still runs at `http://localhost:5173`).
 - **Build:** `yarn build` (generates PWA assets → TypeScript check → Vite build)
 - **Lint:** `yarn lint` (ESLint on `**/*.{ts,tsx}`)
 - **Deploy:** `yarn deploy` (CloudFlare Pages via Wrangler)
-- **Regenerate calendar data:** `cd data && sh buildDatabase.sh` (outputs `app/public/calendar.json`)
+- **Regenerate calendar data manually:** `sh data/buildDatabase.sh` (outputs `app/public/calendar.json`); this also runs automatically on `yarn`/`yarn install`. `buildDatabase.ts` takes the output path as its first CLI argument and only bumps the embedded `version` (a `Date.now()` timestamp) when the generated content actually changed, so re-running with the same input is a no-op.
+
+### Cloudflare Pages Functions
+
+- `functions/` holds the Pages Function that serves generated `.ics` calendar files (add-to-calendar feature).
+- `wrangler.toml` (project root) pins `compatibility_date` so `wrangler pages dev` runs without prompting.
 
 ## Architecture
 

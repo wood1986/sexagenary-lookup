@@ -4,11 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "wrangler pages dev -- vite",
     "build": "pwa-assets-generator -p minimal-2023 app/public/icon.svg && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "postinstall": "husky",
+    "postinstall": "husky && sh data/buildDatabase.sh && pwa-assets-generator -p minimal-2023 app/public/icon.svg",
     "prepare": "husky",
     "deploy": "mv .git _.git && wrangler pages deploy dist --project-name=sexagenary && mv _.git .git"
   },
