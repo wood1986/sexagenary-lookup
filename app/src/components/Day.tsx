@@ -164,7 +164,7 @@ export function Day({
   const icsUrl = useMemo(() => {
     const labels = { year, month, day, hour };
     return buildIcsUrl(
-      window.location.host,
+      window.location,
       plainDateTime,
       labels,
       timeCorrectionMode,
