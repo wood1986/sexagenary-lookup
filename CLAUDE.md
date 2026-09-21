@@ -51,7 +51,7 @@ React Router v7 with two routes: `/` (main lookup) and `/settings`. Query and bo
 
 ### Styling
 
-MUI 7 with Emotion. Light/dark theme via system preference. Five-element color coding in Day component (木=green, 火=red, 土=brown, 金=amber, 水=blue). Shared sx styles in `commonSx.ts`.
+MUI 9 with Emotion. Light/dark theme via system preference. Five-element color coding in Day component (木=green, 火=red, 土=brown, 金=amber, 水=blue). Shared sx styles in `commonSx.ts`.
 
 ### Performance patterns
 

@@ -108,7 +108,7 @@ function Filter({
         MenuProps={{
           anchorOrigin: { vertical: -8, horizontal: "left" },
           transformOrigin: { vertical: "bottom", horizontal: "left" },
-          PaperProps: { sx: { maxHeight: 300 } },
+          slotProps: { paper: { sx: { maxHeight: 300 } } },
         }}
       >
         {menuItems}

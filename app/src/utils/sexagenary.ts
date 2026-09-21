@@ -217,12 +217,10 @@ export async function lookup({
                   return await Promise.all(
                     Array.from(hours).map(async (hour) => {
                       const stemGroup = day % (heavenlyStemsLen >> 1);
-                      if (
-                        !(
-                          stemGroup * earthlyBranchesLen <= hour &&
-                          (stemGroup + 1) * earthlyBranchesLen > hour
-                        )
-                      ) {
+                      if (!(
+                        stemGroup * earthlyBranchesLen <= hour &&
+                        (stemGroup + 1) * earthlyBranchesLen > hour
+                      )) {
                         return null;
                       }
 
