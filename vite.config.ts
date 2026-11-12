@@ -112,7 +112,7 @@ export default defineConfig({
     rollupOptions: {
       // external: ["temporal-polyfill"],
       output: {
-        advancedChunks: {
+        codeSplitting: {
           groups: [
             {
               name: "react",

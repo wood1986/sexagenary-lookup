@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "postinstall": "husky && sh data/buildDatabase.sh && pwa-assets-generator -p minimal-2023 app/public/icon.svg",
     "prepare": "husky",
-    "deploy": "mv .git _.git && wrangler pages deploy dist --project-name=sexagenary && mv _.git .git"
+    "deploy": "wrangler pages deploy app/dist --project-name=sexagenary --commit-dirty=true"
   },
   "dependencies": {
     "@dnd-kit/helpers": "^0.5.3",
