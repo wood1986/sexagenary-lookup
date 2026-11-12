@@ -69,7 +69,7 @@ const tabs = [
 function App() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { isCheckingRequired } = useContext(TimeCorrectionContext);
+  const { location: solarLocation } = useContext(TimeCorrectionContext);
   const tabIndex = useMemo(() => {
     const idx = tabs.findIndex((t) => t.path === location.pathname);
     return idx >= 0 ? idx : 0;
@@ -136,7 +136,7 @@ function App() {
                         <Badge
                           color="secondary"
                           variant="dot"
-                          invisible={!isCheckingRequired()}
+                          invisible={solarLocation !== null}
                         >
                           {t.icon}
                         </Badge>

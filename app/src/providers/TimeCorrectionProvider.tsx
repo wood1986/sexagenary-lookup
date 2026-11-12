@@ -1,37 +1,13 @@
-import { createContext, useReducer } from "react";
-
-type State = { mode: number; lastModifiedAt: number };
-type Action = { type: "SET"; mode: number };
-
-const TIME_CORRECTION_MODE_KEY = "timeCorrectionMode";
-const LAST_MODIFIED_OF_TIME_CORRECTION_MODE_KEY =
-  "lastModifiedOfTimeCorrectionMode";
-
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case "SET": {
-      const now = Date.now();
-      localStorage.setItem(TIME_CORRECTION_MODE_KEY, String(action.mode));
-      localStorage.setItem(
-        LAST_MODIFIED_OF_TIME_CORRECTION_MODE_KEY,
-        String(now),
-      );
-      return { mode: action.mode, lastModifiedAt: now };
-    }
-    default:
-      return state;
-  }
-}
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
+import type { SolarLocation } from "../utils/calendar";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const TimeCorrectionContext = createContext<{
-  mode: number;
-  isCheckingRequired: () => boolean;
-  setMode: (mode: number) => void;
+  location: SolarLocation | null;
+  requestLocation: () => void;
 }>({
-  mode: Number(localStorage.getItem(TIME_CORRECTION_MODE_KEY)) || 0,
-  isCheckingRequired: () => true,
-  setMode: () => {},
+  location: null,
+  requestLocation: () => {},
 });
 
 export function TimeCorrectionContextProvider({
@@ -39,20 +15,64 @@ export function TimeCorrectionContextProvider({
 }: {
   children?: React.ReactNode;
 }) {
-  const [state, dispatch] = useReducer(reducer, {
-    mode: Number(localStorage.getItem(TIME_CORRECTION_MODE_KEY)) || 0,
-    lastModifiedAt:
-      Number(localStorage.getItem(LAST_MODIFIED_OF_TIME_CORRECTION_MODE_KEY)) ||
-      0,
-  });
+  const [location, setLocation] = useState<SolarLocation | null>(null);
+  const requestId = useRef({ value: 0 });
+
+  const requestLocation = useCallback(() => {
+    const id = ++requestId.current.value;
+    const fail = (error: unknown) => {
+      if (id === requestId.current.value) {
+        console.log(error);
+        setLocation(null);
+      }
+    };
+
+    if (!navigator.geolocation) {
+      fail(new Error("Geolocation is not supported."));
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords: { latitude, longitude } }) => {
+          if (id === requestId.current.value) {
+            setLocation({ latitude, longitude });
+          }
+        },
+        fail,
+        { timeout: 5000, maximumAge: 0 },
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    const request = requestId.current;
+    const id = request.value;
+    let active = true;
+    if (navigator.permissions && navigator.geolocation) {
+      navigator.permissions
+        .query({ name: "geolocation" })
+        .then((permission) => {
+          if (
+            active &&
+            request.value === id &&
+            permission.state === "granted"
+          ) {
+            requestLocation();
+          }
+        })
+        .catch((error: unknown) => {
+          console.log(error);
+        });
+    }
+    return () => {
+      active = false;
+      request.value++;
+    };
+  }, [requestLocation]);
 
   return (
     <TimeCorrectionContext.Provider
       value={{
-        mode: state.mode,
-        isCheckingRequired: () =>
-          Date.now() - state.lastModifiedAt > 90 * 24 * 60 * 60 * 1000,
-        setMode: (mode: number) => dispatch({ type: "SET", mode }),
+        location,
+        requestLocation,
       }}
     >
       {children}

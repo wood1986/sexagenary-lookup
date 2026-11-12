@@ -5,15 +5,19 @@ import {
   Typography,
   Box,
   Button,
+  ButtonBase,
+  Alert,
 } from "@mui/material";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
 import { useColorScheme } from "@mui/material/styles";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
+import { Temporal } from "temporal-polyfill";
 import { flexColCenterSx } from "../commonSx";
 import { useLocation, useNavigate } from "react-router";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
+import { solarNoonOffsetMinutes } from "../utils/calendar";
 
 const themeOptions = [
   { value: "light", label: "淺色", icon: <LightModeIcon /> },
@@ -21,41 +25,23 @@ const themeOptions = [
   { value: "dark", label: "深色", icon: <DarkModeIcon /> },
 ] as const;
 
-// eslint-disable-next-line react-refresh/only-export-components
-export const timeCorrectionOptions = [
-  {
-    value: 0,
-    label: "唔使！唔好攪！(預設)",
-    description:
-      "例子：您身處香港，香港冇分夏令同冬令，而香港一直用冬令(標準)時間，所以唔需要修正。",
-  },
-  {
-    value: 1,
-    label: "有理冇理 ＋1:00:00",
-    description:
-      "例子：您身處加拿大BC省，想喺 2026-12-01 15:00 加個行程，而BC省於 2026-03-08 永久採用夏令時間，最後日程時間會用 2026-12-01 16:00。",
-  },
-  {
-    value: 2,
-    label: "只係夏令時間嘅時候 ＋1:00:00",
-    description:
-      "例子：您身處美國西雅圖，想喺 2026-06-01 15:00 加個行程，而呢個地方當日正屬於夏令時間，最後日程時間會用 2026-06-01 16:00。",
-  },
-] as const;
-
 function SettingBox({
   title,
   body = "",
   borderColor = "grey.800",
+  onClick,
   children,
 }: {
   title: string;
   body?: string;
   borderColor?: string;
+  onClick?: () => void;
   children?: React.ReactNode;
 }) {
   return (
     <Box
+      component={onClick ? ButtonBase : "div"}
+      onClick={onClick}
       sx={{
         ...flexColCenterSx,
         width: "100%",
@@ -64,6 +50,11 @@ function SettingBox({
         border: 1,
         borderRadius: 4,
         borderColor,
+        "&.Mui-focusVisible": {
+          outline: "2px solid",
+          outlineColor: "primary.main",
+          outlineOffset: 2,
+        },
       }}
     >
       <Typography variant="h6" sx={{ textBoxTrim: "trim-both" }}>
@@ -84,11 +75,20 @@ export function Settings() {
   const location = useLocation();
 
   const { mode, setMode } = useColorScheme();
-  const {
-    mode: timeCorrectionMode,
-    isCheckingRequired,
-    setMode: setTimeCorrectionMode,
-  } = use(TimeCorrectionContext);
+  const { location: solarLocation, requestLocation } = use(
+    TimeCorrectionContext,
+  );
+  const [now, setNow] = useState(() => Temporal.Now.zonedDateTimeISO());
+  useEffect(() => {
+    const id = setInterval(
+      () => setNow(Temporal.Now.zonedDateTimeISO()),
+      60000,
+    );
+    return () => clearInterval(id);
+  }, []);
+  const offset = solarLocation
+    ? solarNoonOffsetMinutes(solarLocation, now)
+    : null;
 
   return (
     <Container component="main" sx={{ ...flexColCenterSx, flex: 1 }}>
@@ -103,33 +103,67 @@ export function Settings() {
       >
         <SettingBox
           title="時間修正"
-          body="用於加入日程嘅時間是否需要修正。用家需要睇番您身處地方嘅時區嚟選擇。"
-          borderColor={isCheckingRequired() ? "secondary.main" : undefined}
+          body="撳呢度取得位置，用真太陽時間修正日程嘅時間"
+          borderColor={solarLocation === null ? "secondary.main" : undefined}
+          onClick={requestLocation}
         >
-          <ToggleButtonGroup
-            value={timeCorrectionMode}
-            exclusive
-            orientation="vertical"
-          >
-            {timeCorrectionOptions.map((option) => (
-              <ToggleButton
-                key={option.value}
-                value={option.value}
-                onClick={(_, value) => {
-                  setTimeCorrectionMode(value);
-                }}
+          <Box>
+            <Alert
+              severity={solarLocation === null ? "warning" : "success"}
+              role="status"
+              sx={{
+                width: "100%",
+                boxSizing: "border-box",
+                display: "grid",
+                gridTemplateColumns: "auto auto minmax(0, max-content)",
+                columnGap: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                fontVariantNumeric: "tabular-nums",
+                "& .MuiAlert-icon": {
+                  gridColumn: 1,
+                  gridRow: "1 / span 2",
+                  marginRight: 0,
+                },
+                "& .MuiAlert-message": {
+                  display: "contents",
+                },
+              }}
+            >
+              <Box component="span" sx={{ gridColumn: 2, textAlign: "right" }}>
+                現時位置：
+              </Box>
+              <Box
+                component="span"
                 sx={{
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  textAlign: "left",
-                  textTransform: "none",
+                  gridColumn: 3,
+                  display: "grid",
+                  overflowWrap: "anywhere",
                 }}
               >
-                <Typography variant="h6">{option.label}</Typography>
-                <Typography variant="caption">{option.description}</Typography>
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+                <Box
+                  component="span"
+                  aria-hidden="true"
+                  sx={{ gridArea: "1 / 1", visibility: "hidden" }}
+                >
+                  -90.00000, -180.00000
+                </Box>
+                <Box component="span" sx={{ gridArea: "1 / 1" }}>
+                  {solarLocation
+                    ? `${solarLocation.latitude.toFixed(5)}, ${solarLocation.longitude.toFixed(5)}`
+                    : "\u00a0"}
+                </Box>
+              </Box>
+              <Box component="span" sx={{ gridColumn: 2, textAlign: "right" }}>
+                今日修正：
+              </Box>
+              <Box component="span" sx={{ gridColumn: 3 }}>
+                {offset !== null
+                  ? `${offset >= 0 ? "+" : ""}${offset} 分鐘`
+                  : "\u00a0"}
+              </Box>
+            </Alert>
+          </Box>
         </SettingBox>
         <SettingBox title="想點睇">
           <ToggleButtonGroup value={mode} exclusive>

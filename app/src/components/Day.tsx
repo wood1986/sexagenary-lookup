@@ -145,7 +145,7 @@ export function Day({
   day: number;
   hour?: number;
 }) {
-  const { mode: timeCorrectionMode } = use(TimeCorrectionContext);
+  const { location } = use(TimeCorrectionContext);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const plainYearMonth = Temporal.PlainYearMonth.from(
     plainDateTime.substring(0, 7),
@@ -167,9 +167,9 @@ export function Day({
         window.location.origin,
         plainDateTime,
         { year, month, day, hour },
-        timeCorrectionMode,
+        location,
       ),
-    [plainDateTime, year, month, day, hour, timeCorrectionMode],
+    [plainDateTime, year, month, day, hour, location],
   );
   return (
     <Box

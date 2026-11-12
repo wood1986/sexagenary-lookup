@@ -7139,6 +7139,7 @@ __metadata:
     react-dom: "npm:^19.3.0"
     react-error-boundary: "npm:^6.1.5"
     react-router: "npm:^8.3.1"
+    suncalc: "npm:^2.1.1"
     temporal-polyfill: "npm:^1.0.5"
     typescript: "npm:~6.0.2"
     typescript-eslint: "npm:^8.70.0"
@@ -7650,6 +7651,13 @@ __metadata:
   version: 4.2.0
   resolution: "stylis@npm:4.2.0"
   checksum: 10c0/a7128ad5a8ed72652c6eba46bed4f416521bc9745a460ef5741edc725252cebf36ee45e33a8615a7057403c93df0866ab9ee955960792db210bb80abd5ac6543
+  languageName: node
+  linkType: hard
+
+"suncalc@npm:^2.1.1":
+  version: 2.1.1
+  resolution: "suncalc@npm:2.1.1::__archiveUrl=https%3A%2F%2Fms-feed-25.pkgs.visualstudio.com%2F1es-public%2F_packaging%2Fnpm-public%2Fnpm%2Fregistry%2Fsuncalc%2F-%2Fsuncalc-2.1.1.tgz"
+  checksum: 10c0/39fdcabc2ae6abe117aaeab5b6ce14ddfbe2fa8859351ac595f652d446ded475c313ceed9c6b427330f78b52444542546cb975255359f65f78f7d3f4e1a36ff1
   languageName: node
   linkType: hard
 
