@@ -81,7 +81,6 @@ const DayListItem = memo(
         sx={{
           backgroundColor: index % 2 === 0 ? "action.selected" : "action.hover",
           borderRadius: ".8em",
-          cursor: "pointer",
           transition: "all 0.2s ease-in-out",
           boxShadow:
             theme.palette.mode === "dark" ? theme.shadows[1] : theme.shadows[2],
@@ -94,13 +93,16 @@ const DayListItem = memo(
                 : theme.shadows[4],
             transform: "translateY(-1px)",
           },
-          "&:active": {
-            transform: "translateY(0)",
-            boxShadow:
-              theme.palette.mode === "dark"
-                ? theme.shadows[0]
-                : theme.shadows[1],
-          },
+          ...(hour !== undefined && {
+            cursor: "pointer",
+            "&:active": {
+              transform: "translateY(0)",
+              boxShadow:
+                theme.palette.mode === "dark"
+                  ? theme.shadows[0]
+                  : theme.shadows[1],
+            },
+          }),
         }}
       >
         <Day

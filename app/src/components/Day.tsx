@@ -163,26 +163,30 @@ export function Day({
     : undefined;
   const href = useMemo(
     () =>
-      buildIcsUrl(
-        window.location.origin,
-        plainDateTime,
-        { year, month, day, hour },
-        location,
-      ),
+      hour !== undefined
+        ? buildIcsUrl(
+            window.location.origin,
+            plainDateTime,
+            { year, month, day, hour },
+            location,
+          )
+        : undefined,
     [plainDateTime, year, month, day, hour, location],
   );
   return (
     <Box
-      component="a"
+      component={href ? "a" : "div"}
       href={href}
       sx={{
         ...flexRowCenterSx,
         gap: 1.8,
-        cursor: "pointer",
         userSelect: "none",
         color: "inherit",
         textDecoration: "none",
         "&:hover": { opacity: 0.7 },
+        ...(href && {
+          cursor: "pointer",
+        }),
       }}
     >
       <NumberBox value={plainYearMonth.year} unit="年" />
