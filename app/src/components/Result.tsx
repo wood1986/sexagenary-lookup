@@ -1,4 +1,6 @@
 import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import DateRangeIcon from "@mui/icons-material/DateRange";
 import {
   Activity,
   Suspense,
@@ -19,9 +21,10 @@ import { DbWorkerContext } from "../providers/DbWorkerProvider";
 import { toFilter } from "../filterOptions";
 import { Bookmark, FilterChip } from "./Bookmark";
 import { FilterSection } from "./FilterSection";
+import { Settings } from "./Settings";
 
 export function Result() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { postMessage, isDbReadyPromise } = use(DbWorkerContext)!;
   const [calendarRecordsPromise, setCalendarRecordsPromise] = useState<
     Promise<Array<DbCalendarRecord>>
@@ -127,7 +130,17 @@ export function Result() {
         }
       >
         <Activity mode={hasFilters ? "hidden" : "visible"}>
-          <Now initialNow={now} fetchNow={fetchNow} />
+          <Container
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              flex: 1,
+            }}
+          >
+            <Now initialNow={now} fetchNow={fetchNow} />
+            <Settings />
+          </Container>
           <Bookmark />
         </Activity>
         <Activity mode={hasFilters ? "visible" : "hidden"}>
@@ -142,7 +155,7 @@ export function Result() {
           position: "sticky",
           zIndex: 1,
           padding: 2,
-          bottom: 49,
+          bottom: 0,
           gap: 1,
           flexWrap: "nowrap",
           backdropFilter: "blur(20px)",
@@ -150,6 +163,18 @@ export function Result() {
           borderColor: "divider",
         }}
       >
+        {hasFilters ? (
+          <IconButton
+            aria-label="今日"
+            onClick={() => {
+              const nextSearchParams = new URLSearchParams(searchParams);
+              nextSearchParams.delete("q");
+              setSearchParams(nextSearchParams);
+            }}
+          >
+            <DateRangeIcon />
+          </IconButton>
+        ) : null}
         {q === "f" ? (
           searchParams
             .getAll("f")

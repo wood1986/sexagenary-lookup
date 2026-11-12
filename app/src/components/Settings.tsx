@@ -4,7 +4,6 @@ import {
   ToggleButtonGroup,
   Typography,
   Box,
-  Button,
   ButtonBase,
   Alert,
 } from "@mui/material";
@@ -14,8 +13,7 @@ import SettingsBrightnessIcon from "@mui/icons-material/SettingsBrightness";
 import { useColorScheme } from "@mui/material/styles";
 import { use, useEffect, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { flexColCenterSx } from "../commonSx";
-import { useLocation, useNavigate } from "react-router";
+import { flexColCenterSx, outlinedBoxSx } from "../commonSx";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
 import { solarNoonOffsetMinutes } from "../utils/calendar";
 
@@ -44,11 +42,10 @@ function SettingBox({
       onClick={onClick}
       sx={{
         ...flexColCenterSx,
+        ...outlinedBoxSx,
         width: "100%",
         gap: 2,
         padding: 2,
-        border: 1,
-        borderRadius: 4,
         borderColor,
         "&.Mui-focusVisible": {
           outline: "2px solid",
@@ -71,9 +68,6 @@ function SettingBox({
 }
 
 export function Settings() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
   const { mode, setMode } = useColorScheme();
   const { location: solarLocation, requestLocation } = use(
     TimeCorrectionContext,
@@ -91,13 +85,11 @@ export function Settings() {
     : null;
 
   return (
-    <Container component="main" sx={{ ...flexColCenterSx, flex: 1 }}>
+    <Container sx={flexColCenterSx}>
       <Container
         sx={{
           ...flexColCenterSx,
           gap: 2,
-          flex: 1,
-          overflow: "auto",
           padding: 2,
         }}
       >
@@ -182,32 +174,6 @@ export function Settings() {
             ))}
           </ToggleButtonGroup>
         </SettingBox>
-      </Container>
-      <Container
-        sx={{
-          display: "inline-flex",
-          justifyContent: "center",
-          position: "sticky",
-          bottom: 0,
-          padding: 2,
-          borderTop: 1,
-          borderColor: "divider",
-          backdropFilter: "blur(20px)",
-        }}
-      >
-        <Button
-          sx={{ width: "100%" }}
-          variant="contained"
-          onClick={() => {
-            if (location.state?.from) {
-              navigate(-1);
-              return;
-            }
-            navigate("/");
-          }}
-        >
-          離開
-        </Button>
       </Container>
     </Container>
   );

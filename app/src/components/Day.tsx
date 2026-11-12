@@ -13,7 +13,7 @@ import {
 } from "../../../common/sexagenary";
 import { buildIcsUrl } from "../utils/calendar";
 import { type DbCalendarRecord } from "../DbType";
-import { flexColCenterSx, flexRowCenterSx } from "../commonSx";
+import { flexColCenterSx, flexRowCenterSx, outlinedBoxSx } from "../commonSx";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
 
 const heavenlyStemFeatures = new Map([
@@ -242,17 +242,13 @@ export function Now({
   );
 
   return (
-    <Container
-      sx={{
-        ...flexColCenterSx,
-        flex: 1,
-      }}
-    >
+    <Container sx={{ ...flexColCenterSx, px: 2, pt: 2 }}>
       <Box
         sx={{
           ...flexRowCenterSx,
+          ...outlinedBoxSx,
+          width: "100%",
           display: "inline-flex",
-          flex: 1,
           gap: 1,
           padding: 2,
         }}

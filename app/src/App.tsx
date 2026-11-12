@@ -5,29 +5,20 @@ import {
 } from "@mui/material";
 import Container from "@mui/material/Container";
 import CssBaseline from "@mui/material/CssBaseline";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
-import DateRangeIcon from "@mui/icons-material/DateRange";
-import SettingsIcon from "@mui/icons-material/Settings";
-import Badge from "@mui/material/Badge";
-import { Activity, useContext, useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
-  Link,
+  Navigate,
   Route,
   Routes,
   useLocation,
   useSearchParams,
 } from "react-router";
 import { Result } from "./components/Result";
-import { Settings } from "./components/Settings";
 import { DbWorkerProvider } from "./providers/DbWorkerProvider";
 import { toFilter } from "./filterOptions";
-import {
-  TimeCorrectionContext,
-  TimeCorrectionContextProvider,
-} from "./providers/TimeCorrectionProvider";
+import { TimeCorrectionContextProvider } from "./providers/TimeCorrectionProvider";
 
 const theme = createTheme({
   colorSchemes: {
@@ -46,34 +37,10 @@ const theme = createTheme({
   },
 });
 
-const tabs = [
-  {
-    icon: <DateRangeIcon />,
-    path: "/",
-    label: "",
-    search: (searchParams: URLSearchParams) => {
-      const nextSearchParams = new URLSearchParams(searchParams);
-      nextSearchParams.delete("q");
-      return nextSearchParams.toString();
-    },
-  },
-  {
-    icon: <SettingsIcon />,
-    path: "/settings",
-    label: "",
-    search: () => "",
-  },
-] as const;
-
 // eslint-disable-next-line react-refresh/only-export-components
 function App() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const { location: solarLocation } = useContext(TimeCorrectionContext);
-  const tabIndex = useMemo(() => {
-    const idx = tabs.findIndex((t) => t.path === location.pathname);
-    return idx >= 0 ? idx : 0;
-  }, [location.pathname]);
 
   useEffect(() => {
     if (location.pathname === "/") {
@@ -104,57 +71,24 @@ function App() {
           }}
         >
           <Routes>
-            {tabs.map((t) => (
-              <Route key={t.path} path={t.path} element={null} />
-            ))}
+            <Route
+              path="/"
+              element={
+                <DbWorkerProvider url="/calendar.json">
+                  <Result key={searchParams.get("q")} />
+                </DbWorkerProvider>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <Navigate
+                  to={{ pathname: "/", search: location.search }}
+                  replace
+                />
+              }
+            />
           </Routes>
-          <DbWorkerProvider url="/calendar.json">
-            <Activity mode={tabIndex === 0 ? "visible" : "hidden"}>
-              <Result key={searchParams.get("q")} />
-            </Activity>
-          </DbWorkerProvider>
-          <Activity mode={tabIndex === 1 ? "visible" : "hidden"}>
-            <Settings />
-          </Activity>
-          <Activity mode={tabIndex === 1 ? "hidden" : "visible"}>
-            <Container
-              sx={{
-                borderTop: 1,
-                borderColor: "divider",
-                position: "sticky",
-                bottom: 0,
-                backdropFilter: "blur(20px)",
-              }}
-            >
-              <Tabs value={tabIndex} centered>
-                {tabs.map((t) => (
-                  <Tab
-                    label={t.label}
-                    key={t.path}
-                    icon={
-                      t.path === "/settings" ? (
-                        <Badge
-                          color="secondary"
-                          variant="dot"
-                          invisible={solarLocation !== null}
-                        >
-                          {t.icon}
-                        </Badge>
-                      ) : (
-                        t.icon
-                      )
-                    }
-                    to={{
-                      pathname: t.path,
-                      search: t.search(searchParams),
-                    }}
-                    state={{ from: location }}
-                    component={Link}
-                  />
-                ))}
-              </Tabs>
-            </Container>
-          </Activity>
         </Container>
       </StyledEngineProvider>
     </ThemeProvider>
