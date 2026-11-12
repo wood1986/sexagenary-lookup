@@ -161,19 +161,20 @@ export function Day({
   const interval = earthlyBranchTime
     ? `${earthlyBranchTime[0]}～${earthlyBranchTime[2]}`.replace(/:00/g, "")
     : undefined;
-  const icsUrl = useMemo(() => {
-    const labels = { year, month, day, hour };
-    return buildIcsUrl(
-      window.location,
-      plainDateTime,
-      labels,
-      timeCorrectionMode,
-    );
-  }, [plainDateTime, year, month, day, hour, timeCorrectionMode]);
+  const href = useMemo(
+    () =>
+      buildIcsUrl(
+        window.location.origin,
+        plainDateTime,
+        { year, month, day, hour },
+        timeCorrectionMode,
+      ),
+    [plainDateTime, year, month, day, hour, timeCorrectionMode],
+  );
   return (
     <Box
       component="a"
-      href={icsUrl}
+      href={href}
       sx={{
         ...flexRowCenterSx,
         gap: 1.8,

@@ -2,22 +2,19 @@ import { sexagenaryNums } from "../../../common/sexagenary";
 import { Temporal } from "temporal-polyfill";
 
 /**
- * Builds a webcal(s):// URL to a Cloudflare Function that generates the
- * .ics file server-side, e.g.
- * webcal://domain/2026.03.15.07.00.好日好時-戊子月-乙亥日-丙子時.ics
+ * Builds a same-origin URL to a Cloudflare Function that generates the .ics
+ * file server-side, e.g.
+ * https://domain/2026.03.15.07.00.好日好時-戊子月-乙亥日-丙子時.ics
  * (a single dot-separated path segment: UTC start date/time, then the event
  * title, which the Function also reuses verbatim as the downloaded
  * filename). The minute is always "00" here since this app only ever deals
  * in hour precision, though the Function itself accepts any minute value.
- * webcal(s):// hands the request straight to the device's default calendar
- * app. The scheme mirrors the page's own protocol: `webcals://` when the
- * page is served over https:, `webcal://` otherwise (e.g. local http://
- * dev). `location` (e.g. `window.location`) is passed in by the caller
- * since this module is also imported by the Cloudflare Function, where
- * `window` isn't available.
+ * All calendar actions use this .ics flow. `origin` (e.g.
+ * `window.location.origin`) is passed in by the caller to keep this helper
+ * independent of browser globals.
  */
 export function buildIcsUrl(
-  location: Pick<Location, "host" | "protocol">,
+  origin: string,
   plainDateTime: string,
   sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
   timeCorrectionMode = 0,
@@ -28,9 +25,8 @@ export function buildIcsUrl(
   const filenameTitle = buildTitle(sexagenaryLabels)
     .replace(/\s*-\s*/g, "-")
     .replace(/\s+/g, "-");
-  const scheme = location.protocol === "https:" ? "webcals" : "webcal";
 
-  return `${scheme}://${location.host}/${utc.year}.${pad(utc.month)}.${pad(utc.day)}.${pad(utc.hour)}.00.${filenameTitle}.ics`;
+  return `${origin}/${utc.year}.${pad(utc.month)}.${pad(utc.day)}.${pad(utc.hour)}.00.${filenameTitle}.ics`;
 }
 
 function determineStart(
