@@ -1,6 +1,6 @@
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
-import DateRangeIcon from "@mui/icons-material/DateRange";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import {
   Activity,
   Suspense,
@@ -155,6 +155,12 @@ export function Result() {
           position: "sticky",
           zIndex: 1,
           padding: 2,
+          paddingBottom: (theme) =>
+            `calc(${theme.spacing(2)} + env(safe-area-inset-bottom, 0px))`,
+          paddingLeft: (theme) =>
+            `max(${theme.spacing(2)}, env(safe-area-inset-left, 0px))`,
+          paddingRight: (theme) =>
+            `max(${theme.spacing(2)}, env(safe-area-inset-right, 0px))`,
           bottom: 0,
           gap: 1,
           flexWrap: "nowrap",
@@ -165,14 +171,14 @@ export function Result() {
       >
         {hasFilters ? (
           <IconButton
-            aria-label="今日"
+            aria-label="返回首頁"
             onClick={() => {
               const nextSearchParams = new URLSearchParams(searchParams);
               nextSearchParams.delete("q");
               setSearchParams(nextSearchParams);
             }}
           >
-            <DateRangeIcon />
+            <ArrowBackIcon />
           </IconButton>
         ) : null}
         {q === "f" ? (

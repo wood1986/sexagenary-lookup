@@ -67,6 +67,7 @@ function App() {
             display: "flex",
             flexDirection: "column",
             minHeight: "100dvh",
+            paddingTop: "env(safe-area-inset-top, 0px)",
             maxWidth: "440px",
             minWidth: "375px",
           }}
