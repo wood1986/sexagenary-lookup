@@ -151,6 +151,7 @@ export function Result() {
         sx={{
           display: "inline-flex",
           flexDirection: "row",
+          alignItems: "center",
           overflow: "auto",
           position: "sticky",
           zIndex: 1,
