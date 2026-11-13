@@ -11,10 +11,15 @@ import {
   earthlyBranchTimes,
   sexagenaryNums,
 } from "../../../common/sexagenary";
-import { buildIcsUrl } from "../utils/calendar";
+import {
+  buildGoogleCalendarUrl,
+  buildIcsUrl,
+  buildOutlookCalendarUrl,
+} from "../utils/calendar";
 import { type DbCalendarRecord } from "../DbType";
 import { flexColCenterSx, flexRowCenterSx, outlinedBoxSx } from "../commonSx";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
+import { CalendarAppContext } from "../providers/CalendarAppProvider";
 
 const heavenlyStemFeatures = new Map([
   ["甲", [true, "木"]],
@@ -146,6 +151,7 @@ export function Day({
   hour?: number;
 }) {
   const { location } = use(TimeCorrectionContext);
+  const { calendarApp } = use(CalendarAppContext);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const plainYearMonth = Temporal.PlainYearMonth.from(
     plainDateTime.substring(0, 7),
@@ -161,18 +167,24 @@ export function Day({
   const interval = earthlyBranchTime
     ? `${earthlyBranchTime[0]}～${earthlyBranchTime[2]}`.replace(/:00/g, "")
     : undefined;
-  const href = useMemo(
-    () =>
-      hour !== undefined
-        ? buildIcsUrl(
-            window.location.origin,
-            plainDateTime,
-            { year, month, day, hour },
-            location,
-          )
-        : undefined,
-    [plainDateTime, year, month, day, hour, location],
-  );
+  const href = useMemo(() => {
+    if (hour === undefined) {
+      return undefined;
+    }
+    const labels = { year, month, day, hour };
+    if (calendarApp === "google") {
+      return buildGoogleCalendarUrl(plainDateTime, labels, location);
+    }
+    if (calendarApp === "outlook") {
+      return buildOutlookCalendarUrl(
+        plainDateTime,
+        labels,
+        location,
+        navigator,
+      );
+    }
+    return buildIcsUrl(window.location.origin, plainDateTime, labels, location);
+  }, [plainDateTime, year, month, day, hour, location, calendarApp]);
   return (
     <Box
       component={href ? "a" : "div"}

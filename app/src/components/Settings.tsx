@@ -15,12 +15,19 @@ import { use, useEffect, useState } from "react";
 import { Temporal } from "temporal-polyfill";
 import { flexColCenterSx, outlinedBoxSx } from "../commonSx";
 import { TimeCorrectionContext } from "../providers/TimeCorrectionProvider";
+import { CalendarAppContext } from "../providers/CalendarAppProvider";
 import { solarNoonOffsetMinutes } from "../utils/calendar";
 
 const themeOptions = [
   { value: "light", label: "淺色", icon: <LightModeIcon /> },
   { value: "system", label: "系統", icon: <SettingsBrightnessIcon /> },
   { value: "dark", label: "深色", icon: <DarkModeIcon /> },
+] as const;
+
+const calendarApps = [
+  { value: "apple", label: "Apple Calendar", icon: "/apple.webp" },
+  { value: "google", label: "Google Calendar", icon: "/google.webp" },
+  { value: "outlook", label: "Outlook", icon: "/microsoft.webp" },
 ] as const;
 
 function SettingBox({
@@ -69,6 +76,7 @@ function SettingBox({
 
 export function Settings() {
   const { mode, setMode } = useColorScheme();
+  const { calendarApp, setCalendarApp } = use(CalendarAppContext);
   const { location: solarLocation, requestLocation } = use(
     TimeCorrectionContext,
   );
@@ -156,6 +164,24 @@ export function Settings() {
               </Box>
             </Alert>
           </Box>
+        </SettingBox>
+        <SettingBox title="用開咩日程App">
+          <ToggleButtonGroup
+            value={calendarApp}
+            exclusive
+            aria-label="日程 App"
+          >
+            {calendarApps.map((app) => (
+              <ToggleButton
+                key={app.value}
+                value={app.value}
+                sx={{ px: 2 }}
+                onClick={() => setCalendarApp(app.value)}
+              >
+                <img src={app.icon} alt={app.label} width={24} height={24} />
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
         </SettingBox>
         <SettingBox title="想點睇">
           <ToggleButtonGroup value={mode} exclusive>

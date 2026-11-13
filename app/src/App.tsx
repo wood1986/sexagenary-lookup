@@ -19,6 +19,7 @@ import { Result } from "./components/Result";
 import { DbWorkerProvider } from "./providers/DbWorkerProvider";
 import { toFilter } from "./filterOptions";
 import { TimeCorrectionContextProvider } from "./providers/TimeCorrectionProvider";
+import { CalendarAppProvider } from "./providers/CalendarAppProvider";
 
 const theme = createTheme({
   colorSchemes: {
@@ -98,7 +99,9 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <TimeCorrectionContextProvider>
-      <App />
+      <CalendarAppProvider>
+        <App />
+      </CalendarAppProvider>
     </TimeCorrectionContextProvider>
   </BrowserRouter>,
 );

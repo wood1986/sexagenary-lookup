@@ -29,7 +29,7 @@ export function solarNoonOffsetMinutes(
  * (a single dot-separated path segment: UTC start date/time, then the event
  * title, which the Function also reuses verbatim as the downloaded
  * filename). Solar-time correction is rounded to the nearest minute.
- * All calendar actions use this .ics flow. `origin` (e.g.
+ * Apple Calendar uses this .ics flow. `origin` (e.g.
  * `window.location.origin`) is passed in by the caller to keep this helper
  * independent of browser globals.
  */
@@ -50,6 +50,60 @@ export function buildIcsUrl(
     .replace(/\s+/g, "-");
 
   return `${origin}/${utc.year}.${pad(utc.month)}.${pad(utc.day)}.${pad(utc.hour)}.${pad(utc.minute)}.${filenameTitle}.ics`;
+}
+
+export function buildGoogleCalendarUrl(
+  plainDateTime: string,
+  sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
+  location: SolarLocation | null = null,
+): string {
+  const start = determineStart(plainDateTime, location).round({
+    smallestUnit: "minute",
+    roundingMode: "halfExpand",
+  });
+  const end = start.add({ minutes: 15 });
+  const format = (time: Temporal.ZonedDateTime) =>
+    time.toInstant().toString({ smallestUnit: "second" }).replace(/[-:]/g, "");
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: buildTitle(sexagenaryLabels),
+    dates: `${format(start)}/${format(end)}`,
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+export function buildOutlookCalendarUrl(
+  plainDateTime: string,
+  sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
+  location: SolarLocation | null,
+  device: { userAgent: string; maxTouchPoints: number },
+): string {
+  const isMobile =
+    /Android|iPhone|iPad|iPod/i.test(device.userAgent) ||
+    (/Macintosh/i.test(device.userAgent) && device.maxTouchPoints > 1);
+  const start = determineStart(plainDateTime, location).round({
+    smallestUnit: "minute",
+    roundingMode: "halfExpand",
+  });
+  const end = start.add({ minutes: 15 });
+  if (!isMobile) {
+    const params = new URLSearchParams({
+      path: "/calendar/action/compose",
+      rru: "addevent",
+      subject: buildTitle(sexagenaryLabels),
+      startdt: start.toInstant().toString({ smallestUnit: "second" }),
+      enddt: end.toInstant().toString({ smallestUnit: "second" }),
+    });
+    return `https://outlook.live.com/calendar/deeplink/compose?${params}`;
+  }
+  const format = (time: Temporal.ZonedDateTime) =>
+    time.toPlainDateTime().toString({ smallestUnit: "second" });
+  const params = new URLSearchParams({
+    title: buildTitle(sexagenaryLabels),
+    start: format(start),
+    end: format(end),
+  });
+  return `ms-outlook://events/new?${params.toString().replace(/\+/g, "%20")}`;
 }
 
 function determineStart(
