@@ -99,7 +99,7 @@ export function Settings() {
       >
         <SettingBox
           title="時間修正"
-          body="撳呢度開啟定位，用你嘅地理位置計算真太陽時間，修正日程時間"
+          body="撳呢度開啟定位，用真太陽時修正日程時間"
           borderColor={location === null ? "secondary.main" : undefined}
           onClick={requestLocation}
         >
