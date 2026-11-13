@@ -2,10 +2,8 @@ import { sexagenaryNums } from "../../../common/sexagenary.ts";
 import { Temporal } from "temporal-polyfill";
 import { getTimes } from "suncalc";
 
-export type SolarLocation = { latitude: number; longitude: number };
-
 export function solarNoonOffsetMinutes(
-  location: SolarLocation,
+  location: Pick<GeolocationCoordinates, "latitude" | "longitude">,
   now = Temporal.Now.zonedDateTimeISO(),
 ): number {
   const noon = now.with({
@@ -37,7 +35,10 @@ export function buildIcsUrl(
   origin: string,
   plainDateTime: string,
   sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
-  location: SolarLocation | null = null,
+  location: Pick<
+    GeolocationCoordinates,
+    "latitude" | "longitude"
+  > | null = null,
 ): string {
   const start = determineStart(plainDateTime, location).round({
     smallestUnit: "minute",
@@ -55,7 +56,10 @@ export function buildIcsUrl(
 export function buildGoogleCalendarUrl(
   plainDateTime: string,
   sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
-  location: SolarLocation | null = null,
+  location: Pick<
+    GeolocationCoordinates,
+    "latitude" | "longitude"
+  > | null = null,
 ): string {
   const start = determineStart(plainDateTime, location).round({
     smallestUnit: "minute",
@@ -75,7 +79,7 @@ export function buildGoogleCalendarUrl(
 export function buildOutlookCalendarUrl(
   plainDateTime: string,
   sexagenaryLabels: { year: number; month: number; day: number; hour?: number },
-  location: SolarLocation | null,
+  location: Pick<GeolocationCoordinates, "latitude" | "longitude"> | null,
   device: { userAgent: string; maxTouchPoints: number },
 ): string {
   const isMobile =
@@ -108,7 +112,7 @@ export function buildOutlookCalendarUrl(
 
 function determineStart(
   plainDateTime: string,
-  location: SolarLocation | null,
+  location: Pick<GeolocationCoordinates, "latitude" | "longitude"> | null,
 ): Temporal.ZonedDateTime {
   const timeZone = Temporal.Now.timeZoneId();
   if (location) {

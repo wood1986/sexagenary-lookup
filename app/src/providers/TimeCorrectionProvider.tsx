@@ -1,9 +1,8 @@
 import { createContext, useCallback, useEffect, useRef, useState } from "react";
-import type { SolarLocation } from "../utils/calendar";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const TimeCorrectionContext = createContext<{
-  location: SolarLocation | null;
+  location: Pick<GeolocationCoordinates, "latitude" | "longitude"> | null;
   requestLocation: () => void;
 }>({
   location: null,
@@ -15,7 +14,10 @@ export function TimeCorrectionContextProvider({
 }: {
   children?: React.ReactNode;
 }) {
-  const [location, setLocation] = useState<SolarLocation | null>(null);
+  const [location, setLocation] = useState<Pick<
+    GeolocationCoordinates,
+    "latitude" | "longitude"
+  > | null>(null);
   const requestId = useRef({ value: 0 });
 
   const requestLocation = useCallback(() => {

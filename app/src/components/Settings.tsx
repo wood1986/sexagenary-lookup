@@ -77,9 +77,7 @@ function SettingBox({
 export function Settings() {
   const { mode, setMode } = useColorScheme();
   const { calendarApp, setCalendarApp } = use(CalendarAppContext);
-  const { location: solarLocation, requestLocation } = use(
-    TimeCorrectionContext,
-  );
+  const { location, requestLocation } = use(TimeCorrectionContext);
   const [now, setNow] = useState(() => Temporal.Now.zonedDateTimeISO());
   useEffect(() => {
     const id = setInterval(
@@ -88,9 +86,7 @@ export function Settings() {
     );
     return () => clearInterval(id);
   }, []);
-  const offset = solarLocation
-    ? solarNoonOffsetMinutes(solarLocation, now)
-    : null;
+  const offset = location ? solarNoonOffsetMinutes(location, now) : null;
 
   return (
     <Container sx={flexColCenterSx}>
@@ -103,13 +99,13 @@ export function Settings() {
       >
         <SettingBox
           title="時間修正"
-          body="撳呢度取得位置，用真太陽時間修正日程嘅時間"
-          borderColor={solarLocation === null ? "secondary.main" : undefined}
+          body="撳呢度開啟定位，用你嘅地理位置計算真太陽時間，修正日程時間"
+          borderColor={location === null ? "secondary.main" : undefined}
           onClick={requestLocation}
         >
           <Box>
             <Alert
-              severity={solarLocation === null ? "warning" : "success"}
+              severity={location === null ? "warning" : "success"}
               role="status"
               sx={{
                 width: "100%",
@@ -149,8 +145,8 @@ export function Settings() {
                   -90.00000, -180.00000
                 </Box>
                 <Box component="span" sx={{ gridArea: "1 / 1" }}>
-                  {solarLocation
-                    ? `${solarLocation.latitude.toFixed(5)}, ${solarLocation.longitude.toFixed(5)}`
+                  {location
+                    ? `${location.latitude.toFixed(5)}, ${location.longitude.toFixed(5)}`
                     : "\u00a0"}
                 </Box>
               </Box>
