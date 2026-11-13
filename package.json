@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "postinstall": "husky && sh data/buildDatabase.sh && pwa-assets-generator -p minimal-2023 app/public/icon.svg",
     "prepare": "husky",
-    "deploy": "wrangler pages deploy app/dist --project-name=sexagenary --commit-dirty=true"
+    "deploy": "wrangler pages deploy app/dist --project-name=sexagenary --commit-dirty=true",
+    "deploy:production": "yarn build && yarn deploy --branch=main"
   },
   "dependencies": {
     "@dnd-kit/helpers": "^0.5.3",
