@@ -3,10 +3,13 @@ import { createContext, useCallback, useEffect, useRef, useState } from "react";
 // eslint-disable-next-line react-refresh/only-export-components
 export const TimeCorrectionContext = createContext<{
   location: Pick<GeolocationCoordinates, "latitude" | "longitude"> | null;
-  requestLocation: () => void;
+  requestLocation: () => Promise<Pick<
+    GeolocationCoordinates,
+    "latitude" | "longitude"
+  > | null>;
 }>({
   location: null,
-  requestLocation: () => {},
+  requestLocation: async () => null,
 });
 
 export function TimeCorrectionContextProvider({
@@ -20,27 +23,33 @@ export function TimeCorrectionContextProvider({
   > | null>(null);
   const requestId = useRef({ value: 0 });
 
-  const requestLocation = useCallback(() => {
+  const requestLocation = useCallback(async () => {
     const id = ++requestId.current.value;
-    const fail = (error: unknown) => {
+    try {
+      const {
+        coords: { latitude, longitude },
+      } = await new Promise<GeolocationPosition>((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error("Geolocation is not supported."));
+        } else {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            timeout: 5000,
+            maximumAge: 0,
+          });
+        }
+      });
+      if (id !== requestId.current.value) {
+        return null;
+      }
+      const location = { latitude, longitude };
+      setLocation(location);
+      return location;
+    } catch (error: unknown) {
       if (id === requestId.current.value) {
         console.log(error);
         setLocation(null);
       }
-    };
-
-    if (!navigator.geolocation) {
-      fail(new Error("Geolocation is not supported."));
-    } else {
-      navigator.geolocation.getCurrentPosition(
-        ({ coords: { latitude, longitude } }) => {
-          if (id === requestId.current.value) {
-            setLocation({ latitude, longitude });
-          }
-        },
-        fail,
-        { timeout: 5000, maximumAge: 0 },
-      );
+      return null;
     }
   }, []);
 

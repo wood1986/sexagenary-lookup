@@ -1,4 +1,4 @@
-import { use, useEffect, useMemo, useState } from "react";
+import { type MouseEvent, use, useCallback, useEffect, useState } from "react";
 import { Temporal } from "temporal-polyfill";
 import { useTheme } from "@mui/material";
 import Box from "@mui/material/Box";
@@ -150,8 +150,9 @@ export function Day({
   day: number;
   hour?: number;
 }) {
-  const { location } = use(TimeCorrectionContext);
+  const { location, requestLocation } = use(TimeCorrectionContext);
   const { calendarApp } = use(CalendarAppContext);
+  const [isRequestingLocation, setIsRequestingLocation] = useState(false);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const plainYearMonth = Temporal.PlainYearMonth.from(
     plainDateTime.substring(0, 7),
@@ -167,28 +168,70 @@ export function Day({
   const interval = earthlyBranchTime
     ? `${earthlyBranchTime[0]}～${earthlyBranchTime[2]}`.replace(/:00/g, "")
     : undefined;
-  const href = useMemo(() => {
-    if (hour === undefined) {
-      return undefined;
-    }
-    const labels = { year, month, day, hour };
-    if (calendarApp === "google") {
-      return buildGoogleCalendarUrl(plainDateTime, labels, location);
-    }
-    if (calendarApp === "outlook") {
-      return buildOutlookCalendarUrl(
+  const href = useCallback(
+    (
+      location: Pick<GeolocationCoordinates, "latitude" | "longitude"> | null,
+    ) => {
+      if (hour === undefined) {
+        return undefined;
+      }
+      const labels = { year, month, day, hour };
+      if (calendarApp === "google") {
+        return buildGoogleCalendarUrl(plainDateTime, labels, location);
+      }
+      if (calendarApp === "outlook") {
+        return buildOutlookCalendarUrl(
+          plainDateTime,
+          labels,
+          location,
+          navigator,
+        );
+      }
+      return buildIcsUrl(
+        window.location.origin,
         plainDateTime,
         labels,
         location,
-        navigator,
       );
-    }
-    return buildIcsUrl(window.location.origin, plainDateTime, labels, location);
-  }, [plainDateTime, year, month, day, hour, location, calendarApp]);
+    },
+    [plainDateTime, year, month, day, hour, calendarApp],
+  );
   return (
     <Box
-      component={href ? "a" : "div"}
-      href={href}
+      component={hour !== undefined ? "a" : "div"}
+      href={href(location)}
+      aria-busy={isRequestingLocation}
+      onClick={async (event: MouseEvent<HTMLElement>) => {
+        if (hour === undefined) {
+          return;
+        }
+        event.preventDefault();
+        if (isRequestingLocation) {
+          return;
+        }
+        setIsRequestingLocation(true);
+        const permission = await navigator.permissions
+          ?.query({ name: "geolocation" })
+          .catch(() => null);
+        if (
+          permission?.state !== "granted" &&
+          !(!permission && location) &&
+          !window.confirm("要唔要開啟定位，用真太陽時修正呢個日程嘅時間？")
+        ) {
+          setIsRequestingLocation(false);
+          return;
+        }
+        await requestLocation().then((location) => {
+          setIsRequestingLocation(false);
+          if (location) {
+            window.location.assign(href(location)!);
+          } else {
+            window.alert(
+              "定位權限被拒絕或未能取得位置。請檢查定位權限後再試。",
+            );
+          }
+        });
+      }}
       sx={{
         ...flexRowCenterSx,
         gap: 1.8,
@@ -196,7 +239,7 @@ export function Day({
         color: "inherit",
         textDecoration: "none",
         "&:hover": { opacity: 0.7 },
-        ...(href && {
+        ...(hour !== undefined && {
           cursor: "pointer",
         }),
       }}

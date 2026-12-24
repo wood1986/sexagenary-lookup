@@ -35,7 +35,7 @@ function buildIcsContent(start: IcsStart, title: string): string {
         trigger: { minutes: 1, before: true },
       },
     ],
-    duration: { minutes: 15 },
+    duration: { minutes: 5 },
     productId: ICS_PRODUCT_ID,
     uid: `${ICS_PRODUCT_ID}|${timestamp}`,
   };

@@ -65,7 +65,7 @@ export function buildGoogleCalendarUrl(
     smallestUnit: "minute",
     roundingMode: "halfExpand",
   });
-  const end = start.add({ minutes: 15 });
+  const end = start.add({ minutes: 5 });
   const format = (time: Temporal.ZonedDateTime) =>
     time.toInstant().toString({ smallestUnit: "second" }).replace(/[-:]/g, "");
   const params = new URLSearchParams({
@@ -89,7 +89,7 @@ export function buildOutlookCalendarUrl(
     smallestUnit: "minute",
     roundingMode: "halfExpand",
   });
-  const end = start.add({ minutes: 15 });
+  const end = start.add({ minutes: 5 });
   if (!isMobile) {
     const params = new URLSearchParams({
       path: "/calendar/action/compose",
