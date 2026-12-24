@@ -4,9 +4,8 @@ import {
   precacheAndRoute,
   createHandlerBoundToURL,
 } from "workbox-precaching";
-import { clientsClaim } from "workbox-core";
-import { registerRoute, setDefaultHandler } from "workbox-routing";
-import { StaleWhileRevalidate } from "workbox-strategies";
+import { cacheNames, clientsClaim } from "workbox-core";
+import { registerRoute } from "workbox-routing";
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -17,7 +16,9 @@ clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
-setDefaultHandler(new StaleWhileRevalidate());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.delete(cacheNames.runtime));
+});
 
 registerRoute(
   ({ request }) =>
