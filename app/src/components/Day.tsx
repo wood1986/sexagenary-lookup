@@ -219,6 +219,7 @@ export function Day({
           !window.confirm("要唔要開啟定位，用真太陽時修正呢個日程嘅時間？")
         ) {
           setIsRequestingLocation(false);
+          window.location.assign(href(null)!);
           return;
         }
         await requestLocation().then((location) => {
