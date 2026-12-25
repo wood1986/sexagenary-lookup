@@ -1,0 +1,13 @@
+diff --git a/wrangler-dist/cli.js b/wrangler-dist/cli.js
+index 2ff1de92e7d65f1da0a29fac9f57402892c42ad5..462df107caa0e290b3f853235dbd4c8bb4c25a96 100644
+--- a/wrangler-dist/cli.js
++++ b/wrangler-dist/cli.js
+@@ -64529,7 +64529,7 @@ var init_update_check = __esm({
+     import_undici3 = __toESM(require_undici());
+     UPDATE_CHECK_TIMEOUT_MS = 3e3;
+     CACHE_TTL_MS = 60 * 60 * 1e3;
+-    NPM_REGISTRY_URL = "https://registry.npmjs.org/";
++    NPM_REGISTRY_URL = "https://packagefeedproxy.microsoft.io/npm/";
+     TIMED_OUT = Symbol("timed_out");
+     __name(fetchLatestNpmVersion, "fetchLatestNpmVersion");
+     __name(getLatestVersion, "getLatestVersion");
