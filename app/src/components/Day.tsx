@@ -216,7 +216,7 @@ export function Day({
         if (
           permission?.state !== "granted" &&
           !(!permission && location) &&
-          !window.confirm("要唔要開啟定位，用真太陽時修正呢個日程嘅時間？")
+          !window.confirm("要唔要用你嘅位置，將個日程嘅時間校正為真太陽時？")
         ) {
           setIsRequestingLocation(false);
           window.location.assign(href(null)!);
@@ -227,9 +227,7 @@ export function Day({
           if (location) {
             window.location.assign(href(location)!);
           } else {
-            window.alert(
-              "定位權限被拒絕或未能取得位置。請檢查定位權限後再試。",
-            );
+            window.alert("攞唔到你嘅位置，睇吓有冇開定位權限，再試一次。");
           }
         });
       }}
